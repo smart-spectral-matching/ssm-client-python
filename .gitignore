@@ -106,3 +106,4 @@ ENV/
 
 **/*CURIES*
 .pdm-python
+pdm-py312.lock

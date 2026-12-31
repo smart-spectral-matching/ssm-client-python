@@ -38,7 +38,7 @@ jobs:
     name: Windows/MacOS unit tests
     strategy:
       matrix:
-        python-version: ["3.9", "3.10", "3.11"]
+        python-version: ["3.9", "3.10", "3.11", "3.12"]
         os:
           - macos-latest
           - windows-latest
@@ -50,9 +50,14 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
           cache: true
+      - run: pdm venv create --with-pip --force $PYTHON
       - name: Install dependencies
+        if: matrix.python-version != '3.12'
+        run: pdm sync --dev -G:all
+      - name: Resolve and install Python 3.12 test dependencies
+        if: matrix.python-version == '3.12'
         run: |
-          pdm venv create --with-pip --force $PYTHON
-          pdm sync --dev -G:all
+          pdm lock -L pdm-py312.lock --python "==3.12.*" -G test
+          pdm sync -L pdm-py312.lock --dev -G test
       - run: |
           pdm run make test-unit

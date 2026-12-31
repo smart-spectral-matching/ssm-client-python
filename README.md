@@ -119,7 +119,17 @@ rester.dataset.delete_by_uuid(dataset.uuid)
 
 ### Install via pdm
 
-Install via [pdm](https://pdm.fming.dev/latest/) with dev dependencies:
+For Python 3.12, the shared lock pins NumPy 1.24.4, which has no CPython
+3.12 wheels. Use a separate [PDM](https://pdm.fming.dev/latest/) lock for
+the unit tests. This resolves NumPy 1.26.x within the existing NumPy <2
+requirement and leaves the shared lock unchanged.
+
+```sh
+pdm lock -L pdm-py312.lock --python "==3.12.*" -G test
+pdm sync -L pdm-py312.lock --dev -G test
+```
+
+For Python 3.9–3.11, install with all development dependencies:
 ```
 pdm install -G:all
 ```
